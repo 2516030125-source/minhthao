@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cửa Hàng Thực Phẩm Dinh Dưỡng Cao Cấp Cho Bệnh Nhân</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #1e5631, #4c9a2a);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .search-container {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .search-container input {
+            width: 100%;
+            max-width: 500px;
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .search-container input:focus {
+            border-color: #1e5631;
+            box-shadow: 0 0 8px rgba(30,86,49,0.2);
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .product-img {
+            width: 100%;
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            background-color: #e2e8f0;
+        }
+        .product-info {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .product-title {
+            font-size: 1.15rem;
+            color: #1e5631;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        .product-desc {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+        .product-price {
+            font-size: 1.2rem;
+            color: #e53e3e;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .btn-order {
+            background-color: #1e5631;
+            color: white;
+            border: none;
+            padding: 0.7rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn-order:hover {
+            background-color: #153e22;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #1e5631;
+            background: white;
+            color: #1e5631;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .page-btn.active {
+            background-color: #1e5631;
+            color: white;
+        }
+        .page-btn:disabled {
+            border-color: #ccc;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        /* Modal đặt hàng */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .close-btn {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .modal h2 {
+            color: #1e5631;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        /* Khu vực QR Code */
+        .qr-section {
+            display: none;
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed #ddd;
+        }
+        .qr-section img {
+            max-width: 240px;
+            margin: 1rem 0;
+            border: 1px solid #eee;
+            padding: 5px;
+        }
+        .qr-alert {
+            background-color: #fffaf0;
+            border-left: 4px solid #dd6b20;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+            color: #dd6b20;
+            text-align: left;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Dinh Dưỡng Y Học Tâm An</h1>
+    <p>Giải pháp phục hồi sức khỏe toàn diện cho bệnh nhân, người cao tuổi</p>
+</header>
+
+<div class="container">
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Nhập tên sản phẩm hoặc công dụng cần tìm kiếm..." oninput="handleSearch()">
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+        </div>
+
+    <div class="pagination" id="pagination">
+        </div>
+</div>
+
+<div class="modal" id="orderModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modalProductTitle">Đặt hàng sản phẩm</h2>
+        
+        <form id="googleForm" target="hidden_iframe" onsubmit="submitted=true;" action="https://docs.google.com/forms/u/0/d/e/1FAIpQLScyYOUR_FORM_ID/formResponse" method="POST">
+            
+            <input type="hidden" id="formProductField" name="entry.111111111"> 
+            <input type="hidden" id="formPriceField" name="entry.222222222"> 
+
+            <div class="form-group">
+                <label>Họ và Tên người nhận *</label>
+                <input type="text" name="entry.333333333" required placeholder="Ví dụ: Nguyễn Văn A"> 
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input type="tel" name="entry.444444444" required placeholder="Ví dụ: 0912345678"> 
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ nhận hàng *</label>
+                <textarea name="entry.555555555" rows="3" required placeholder="Số nhà, tên đường, quận/huyện..."></textarea> 
+            </div>
+
+            <button type="submit" class="btn-order" style="width:100%;">Xác nhận thông tin & Lấy mã QR Thanh toán</button>
+        </form>
+
+        <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="if(submitted) { showQRCode(); }"></iframe>
+
+        <div class="qr-section" id="qrSection">
+            <div class="qr-alert">
+                <strong>Đơn hàng đã được ghi nhận thành công!</strong> Hệ thống đã gửi thông tin đơn hàng về máy chủ. Bạn vui lòng quét mã QR bên dưới để thanh toán chuyển khoản, cửa hàng sẽ liên hệ phát hàng ngay.
+            </div>
+            <h3>Mã QR Chuyển Khoản Tự Động</h3>
+            <img id="qrImage" src="" alt="Mã QR Thanh Toán">
+            <p style="font-size:0.95rem; text-align: left; background: #f8fafc; padding: 10px; border-radius: 4px; margin-top: 5px;">
+                <strong>Ngân hàng:</strong> Vietcombank (VCB)<br>
+                <strong>Số TK:</strong> 10123456789<br>
+                <strong>Chủ TK:</strong> NGUYEN VAN A<br>
+                <strong>Số tiền:</strong> <span id="qrAmount" style="color:#e53e3e; font-weight:bold;">0đ</span><br>
+                <strong>Nội dung CK:</strong> <span id="qrMemo" style="color:#1e5631; font-weight:bold;">MUA_SAM</span>
+            </p>
+            <button class="btn-order" style="background-color:#718096; margin-top:1.5rem; width:100%;" onclick="closeModal()">Hoàn thành & Đóng cửa sổ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let submitted = false;
+let currentSelectedProduct = null;
+
+// Danh sách 10 loại đồ ăn/thực phẩm dinh dưỡng y học phục hồi cho bệnh nhân
+const products = [
+    { id: 1, title: "Cao Hồng Sâm Linh Chi Hàn Quốc", price: 1250000, desc: "Bồi bổ nguyên khí, tăng đề kháng, phục hồi thể trạng nhanh chóng cho bệnh nhân sau phẫu thuật.", img: "https://images.unsplash.com/photo-1584017911766-d451b3d0e843?auto=format&fit=crop&w=500&q=80" },
+    { id: 2, title: "Tổ Yến Chưng Đường Phèn Nguyên Chất", price: 450000, desc: "Giàu axit amin bổ phổi, sạch đờm, kích thích tiêu hóa đối với bệnh nhân chán ăn, người già yếu.", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=500&q=80" },
+    { id: 3, title: "Viên Uống Bổ Não Cebraton Cao Cấp", price: 320000, desc: "Tăng cường tuần hoàn máu não, cải thiện đau đầu, chóng mặt và chứng mất ngủ kéo dài.", img: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=500&q=80" },
+    { id: 4, title: "Sữa Dinh Dưỡng Y Học Recova Cho Bệnh Nhân", price: 540000, desc: "Nguồn dinh dưỡng giàu năng lượng, protein sữa và EPA chống sụt cân cho người điều trị ung thư.", img: "https://images.unsplash.com/photo-1550572017-edd951b55104?auto=format&fit=crop&w=500&q=80" },
+    { id: 5, title: "Đông Trùng Hạ Thảo Khô Tây Tạng", price: 2900000, desc: "Ích thận bổ phế, tăng lượng oxy trong máu, bảo vệ gan thận khỏi độc tính của thuốc tây.", img: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=500&q=80" },
+    { id: 6, title: "Nước Cốt Gà Đậm Đặc Phục Hồi Sức Khỏe", price: 280000, desc: "Chiết xuất tinh chất gà nguyên chất, dễ hấp thu, phục hồi thể lực tức thì cho người mới ốm dậy.", img: "https://images.unsplash.com/photo-1604152135912-04a022e23696?auto=format&fit=crop&w=500&q=80" },
+    { id: 7, title: "Hạt Chia Hữu Cơ Giàu Omega-3", price: 180000, desc: "Bổ sung chất xơ hòa tan chống táo bón tốt cho bệnh nhân nằm lâu ngày, bảo vệ hệ tim mạch.", img: "https://images.unsplash.com/photo-1515942661900-94b3d197c56d?auto=format&fit=crop&w=500&q=80" },
+    { id: 8, title: "Nấm Linh Chi Đỏ Hàn Quốc Thái Lát", price: 850000, desc: "Hỗ trợ thải độc gan, điều hòa ổn định huyết áp, bảo vệ hệ tim mạch và nâng cao hệ miễn dịch.", img: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=500&q=80" },
+    { id: 9, title: "Dầu Cá Tinh Khiết Omega-3 Hộp 100 Viên", price: 390000, desc: "Bổ sung axit béo thiết yếu, chống viêm khớp, tăng cường thị lực và nuôi dưỡng trí não ổn định.", img: "https://images.unsplash.com/photo-1611926653458-09294b3142bf?auto=format&fit=crop&w=500&q=80" },
+    { id: 10, title: "Tinh Chất Nghệ Nano Curcumin Gold", price: 680000, desc: "Kháng viêm mạnh mẽ, hỗ trợ điều trị viêm loét dạ dày, tá tràng và làm nhanh liền vết mổ.", img: "https://images.unsplash.com/photo-1611073103215-618d361543da?auto=format&fit=crop&w=500&q=80" }
+];
+
+let filteredProducts = [...products];
+const itemsPerPage = 5; // Cấu hình phân trang 5 món 1 trang
+let currentPage = 1;
+
+function displayProducts() {
+    const grid = document.getElementById('productsGrid');
+    grid.innerHTML = '';
+    
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const pageItems = filteredProducts.slice(startIndex, endIndex);
+
+    if(pageItems.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; padding: 2rem; color: #888;">Không tìm thấy thực phẩm nào phù hợp.</p>';
+        return;
+    }
+
+    pageItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+            <div class="product-img" style="background-image: url('${item.img}')"></div>
+            <div class="product-info">
+                <div class="product-title">${item.title}</div>
+                <div class="product-desc">${item.desc}</div>
+                <div class="product-price">${item.price.toLocaleString('vi-VN')} đ</div>
+                <button class="btn-order" onclick="openModal(${item.id})">Đặt Hàng Nhận Tư Vấn</button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    displayPagination();
+}
+
+function displayPagination() {
+    const paginationContainer = document.getElementById('pagination');
+    paginationContainer.innerHTML = '';
+    
+    const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+    if(totalPages <= 1) return;
+
+    const prevBtn = document.createElement('button');
+    prevBtn.className = 'page-btn';
+    prevBtn.innerText = 'Trước';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => { currentPage--; displayProducts(); window.scrollTo(0,0); };
+    paginationContainer.appendChild(prevBtn);
+
+    for(let i = 1; i <= totalPages; i++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+        pageBtn.innerText = i;
+        pageBtn.onclick = () => { currentPage = i; displayProducts(); window.scrollTo(0,0); };
+        paginationContainer.appendChild(pageBtn);
+    }
+
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'page-btn';
+    nextBtn.innerText = 'Tiếp';
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.onclick = () => { currentPage++; displayProducts(); window.scrollTo(0,0); };
+    paginationContainer.appendChild(nextBtn);
+}
+
+function handleSearch() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    filteredProducts = products.filter(item => 
+        item.title.toLowerCase().includes(query) || 
+        item.desc.toLowerCase().includes(query)
+    );
+    currentPage = 1;
+    displayProducts();
+}
+
+function openModal(id) {
+    currentSelectedProduct = products.find(p => p.id === id);
+    document.getElementById('modalProductTitle').innerText = "Đặt mua: " + currentSelectedProduct.title;
+    
+    document.getElementById('formProductField').value = currentSelectedProduct.title;
+    document.getElementById('formPriceField').value = currentSelectedProduct.price;
+
+    submitted = false;
+    document.getElementById('googleForm').style.display = 'block';
+    document.getElementById('qrSection').style.display = 'none';
+    document.getElementById('orderModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('orderModal').style.display = 'none';
+    document.getElementById('googleForm').reset();
+}
+
+function showQRCode() {
+    document.getElementById('googleForm').style.display = 'none';
+    const p = currentSelectedProduct;
+    document.getElementById('qrAmount').innerText = p.price.toLocaleString('vi-VN') + " đ";
+    
+    // Tạo nội dung chuyển khoản viết hoa không dấu
+    const rawMemo = "MUA " + p.title;
+    const cleanMemo = rawMemo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Z0-9 ]/gi, '').toUpperCase();
+    document.getElementById('qrMemo').innerText = cleanMemo;
+
+    // --- CẤU HÌNH NGÂN HÀNG NHẬN TIỀN CỦA BẠN TẠI ĐÂY ---
+    const bankId = "vietcombank"; // Thay bằng mã ngân hàng của bạn (ví dụ: techcombank, bidv, acb, mbbank...)
+    const accountNo = "10123456789"; // Thay bằng Số tài khoản của bạn
+    const accountName = "NGUYEN VAN A"; // Thay bằng Tên chủ tài khoản không dấu
+    const template = "compact2"; // Giao diện QR gọn gàng hiển thị số tiền và nội dung
+
+    const qrUrl = `https://img.vietqr.io/image/${bankId}-${accountNo}-${template}.jpg?amount=${p.price}&addInfo=${encodeURIComponent(cleanMemo)}&accountName=${encodeURIComponent(accountName)}`;
+    
+    document.getElementById('qrImage').src = qrUrl;
+    document.getElementById('qrSection').style.display = 'block';
+}
+
+displayProducts();
+</script>
+</body>
+</html>
